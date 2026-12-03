@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:project6graduate/main.dart';
 import 'package:project6graduate/planner/course_plan.dart';
@@ -8,8 +8,15 @@ import 'package:project6graduate/models/degree_timeline.dart';
 import 'package:project6graduate/schedules/schedule.dart';
 import 'package:project6graduate/schedules/schedule_repository.dart';
 import 'package:project6graduate/schedules/schedules_screen.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 void main() {
+  setUp(() {
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
+  });
+
   testWidgets('degree upload comes before empty semester schedules', (
     tester,
   ) async {
@@ -269,6 +276,11 @@ void main() {
 
 class MemoryScheduleRepository implements ScheduleRepository {
   List<SemesterSchedule> saved = [];
+
+  @override
+  Future<void> clear() async {
+    saved = [];
+  }
 
   @override
   Future<List<SemesterSchedule>> load() async => saved
