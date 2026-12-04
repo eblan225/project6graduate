@@ -36,6 +36,33 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
   });
 
+  testWidgets('course map avoids overflow at 180% text scaling', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(393, 852);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    final plan = CoursePlan();
+    addTearDown(plan.dispose);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppStyle.theme,
+        home: Builder(
+          builder: (context) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: const TextScaler.linear(1.8)),
+            child: CourseMapScreen(plan: plan, onCreateSchedule: (_) {}),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.textContaining('Review ('), findsOneWidget);
+  });
+
   testWidgets(
     'course map moves a course and creates a separate semester schedule',
     (tester) async {

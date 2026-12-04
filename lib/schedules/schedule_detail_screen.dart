@@ -170,7 +170,7 @@ class _ScheduleDetailScreenState extends State<ScheduleDetailScreen> {
           calendar
               ? 'Calendar preview • Meeting times are notes until scheduling is connected.'
               : 'Tap a class to update its name or meeting time.',
-          style: const TextStyle(color: Color(0xFF767085), height: 1.5),
+          style: const TextStyle(color: AppStyle.secondaryText, height: 1.5),
         ),
         const SizedBox(height: 20),
         if (calendar)
@@ -188,7 +188,7 @@ class _ScheduleDetailScreenState extends State<ScheduleDetailScreen> {
               ),
               leading: const Icon(
                 Icons.menu_book_outlined,
-                color: AppStyle.purple,
+                color: AppStyle.primary,
               ),
               title: Text(widget.schedule.classes[i].name),
               subtitle: Text(

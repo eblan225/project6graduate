@@ -56,6 +56,7 @@ This is the end-to-end checklist for the LSU degree-planning app. The app remain
 - [x] Add welcome, semester list, semester creation, and schedule detail screens.
 - [x] Add manual semester schedule creation and class add/edit/remove actions.
 - [x] Persist manually entered semester schedules on-device and restore them on launch.
+- [x] Clear saved schedules and degree-plan data when a guest preview ends or a Google account signs out; preserve unrelated preferences.
 - [ ] Add degree course history with completed/current/planned statuses and verified credit totals.
 - [x] Clearly state in the app that Workday and official degree audit are not connected.
 - [ ] Add onboarding for program, catalog year, credits, and target graduation term.
@@ -82,6 +83,7 @@ This is the end-to-end checklist for the LSU degree-planning app. The app remain
 - [ ] Add unit tests for credit totals, requirement matching, remaining-credit calculations, and term planning.
 - [ ] Add tests for import parsing, validation, duplicates, and malformed or partial records.
 - [ ] Expand Flutter widget tests for onboarding, course review/editing, plan changes, and failure states (the initial app navigation smoke test is in place).
+- [x] Add and execute isolated widget regression tests for guest cleanup, preference preservation, planner credit validation/save retry, schedule behavior, and large course-map text scaling (26 tests pass without PDFium; full checkout suite is blocked before discovery because the Windows native hook requires Visual Studio C++).
 - [ ] Add integration tests for the authorized import method and app data flow using synthetic accounts/data.
 - [x] Add GitHub Actions CI for formatting, `flutter analyze`, `flutter test`, and Android debug APK builds.
 - [ ] Confirm the CI workflow passes on GitHub and keep it green.
@@ -100,4 +102,4 @@ This is the end-to-end checklist for the LSU degree-planning app. The app remain
 
 ## Current verification
 
-Local checks passed: Dart formatting check, `flutter analyze`, all Flutter tests, and `flutter build apk --debug`. The GitHub Actions workflow itself has not yet run on GitHub. Workday access, authoritative LSU requirements, and validation against adviser-reviewed degree plans are not implemented.
+Final local checks used the workflow-pinned Flutter 3.47.7 / Dart 3.13.5: formatting, `flutter analyze`, and Android debug APK build passed. Twenty-six regression tests passed in an isolated package excluding PDFium. Full checkout tests remain blocked before discovery on the Windows `pdfium_dart` hook because Visual Studio C++ is missing. The latest recorded GitHub Actions run passed on a prior main commit, not this uncommitted checkout. Workday access, authoritative LSU requirements, and adviser-validated degree plans are not implemented. See `TEST_RESULTS.md` and `FINAL_READINESS_REPORT.md`.

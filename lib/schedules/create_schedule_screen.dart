@@ -260,7 +260,7 @@ class _CreateScheduleScreenState extends State<CreateScheduleScreen> {
           const SizedBox(height: 12),
           const Text(
             'Meeting times are optional. Use @ before a time such as 9 AM or 14:30. A room by itself stays with the class name.',
-            style: TextStyle(color: Color(0xFF767085)),
+            style: TextStyle(color: AppStyle.secondaryText),
           ),
           const SizedBox(height: 28),
           FilledButton.icon(

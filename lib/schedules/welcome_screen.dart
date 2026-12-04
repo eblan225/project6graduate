@@ -45,45 +45,30 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
         key: form,
         child: AppPage(
           children: [
-            const SizedBox(height: 24),
-            const Align(
-              alignment: Alignment.centerLeft,
-              child: CircleAvatar(
-                radius: 28,
-                backgroundColor: Color(0xFFECE8FF),
-                child: Icon(
-                  Icons.school_outlined,
-                  size: 30,
-                  color: AppStyle.purple,
-                ),
-              ),
-            ),
-            const SizedBox(height: 24),
-            const Text(
-              'Graduate!',
-              style: TextStyle(
-                fontSize: 38,
-                fontWeight: FontWeight.w800,
-                color: AppStyle.purple,
-                letterSpacing: -1.5,
-              ),
-            ),
+            const SizedBox(height: 18),
+            const GraduateWordmark(height: 48),
             const SizedBox(height: 12),
             Text(
-              'What does your path look like?',
+              'Plan your path to graduation',
               style: Theme.of(context).textTheme.headlineMedium
                   ?.copyWith(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 12),
             const Text(
-              'Start with your major and degree program length. You can change these here anytime.',
+              'Set your major, program length, and starting term to estimate your final semester.',
               style: TextStyle(
                 height: 1.6,
-                color: Color(0xFF767085),
+                color: AppStyle.secondaryText,
                 fontSize: 16,
               ),
             ),
-            const SizedBox(height: 28),
+            const SizedBox(height: 20),
+            _TimelineSummary(
+              current: currentSemester,
+              total: programYears * 2,
+              timeline: timeline,
+            ),
+            const SizedBox(height: 24),
             TextFormField(
               controller: major,
               textCapitalization: TextCapitalization.words,
@@ -133,6 +118,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
             ),
             const SizedBox(height: 16),
             TextFormField(
+              key: const Key('firstSemesterYearField'),
               controller: startYear,
               keyboardType: TextInputType.number,
               decoration: const InputDecoration(
@@ -163,35 +149,6 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
               onChanged: (value) => setState(() => currentSemester = value!),
             ),
             const SizedBox(height: 16),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Final semester time period',
-                      style: Theme.of(context).textTheme.titleSmall,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      timeline == null
-                          ? 'Semester ${programYears * 2} · End of year $programYears'
-                          : '${timeline!.semesterLabel(programYears * 2)} · Semester ${programYears * 2}',
-                      style: Theme.of(context).textTheme.titleMedium
-                          ?.copyWith(color: AppStyle.purple),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      timeline == null
-                          ? 'Enter your first semester to see calendar dates. Uses Fall and Spring; summers are excluded.'
-                          : '${timeline!.semestersAfterCurrent} semesters after your current semester. Uses Fall and Spring; summers are excluded.',
-                      style: TextStyle(height: 1.5, color: Color(0xFF767085)),
-                    ),
-                  ],
-                ),
-              ),
-            ),
             const SizedBox(height: 28),
             FilledButton.icon(
               onPressed: () {
@@ -206,7 +163,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
             const SizedBox(height: 20),
             const Text(
               'Save changes with Continue to schedules. Dates and remaining semesters guide your timeline; required courses still need degree requirements and completed-course information.',
-              style: TextStyle(height: 1.5, color: Color(0xFF767085)),
+              style: TextStyle(height: 1.5, color: AppStyle.secondaryText),
             ),
             const SizedBox(height: 20),
           ],
@@ -214,4 +171,80 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
       ),
     ),
   );
+}
+
+class _TimelineSummary extends StatelessWidget {
+  const _TimelineSummary({
+    required this.current,
+    required this.total,
+    required this.timeline,
+  });
+
+  final int current;
+  final int total;
+  final DegreeTimeline? timeline;
+
+  @override
+  Widget build(BuildContext context) {
+    final plan = timeline;
+    final detail = plan == null
+        ? 'Enter your first semester year to see your estimated final term.'
+        : 'Final term · ${plan.semesterLabel(total)} · '
+              '${plan.semestersAfterCurrent} semesters after your current term.';
+    return Semantics(
+      container: true,
+      label: 'Degree timeline',
+      value: 'Semester $current of $total. $detail',
+      child: Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: AppStyle.plum,
+          borderRadius: BorderRadius.circular(AppStyle.cardRadius),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Semester $current of $total',
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 22,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.5,
+              ),
+            ),
+            const SizedBox(height: 12),
+            ExcludeSemantics(
+              child: Row(
+                children: [
+                  for (var term = 1; term <= total; term++)
+                    Expanded(
+                      child: Padding(
+                        padding: EdgeInsets.only(right: term < total ? 4 : 0),
+                        child: Container(
+                          height: 8,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(4),
+                            color: term == current
+                                ? AppStyle.coral
+                                : term < current
+                                ? AppStyle.lilac
+                                : const Color(0xFF655B89),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              detail,
+              style: const TextStyle(color: Colors.white, height: 1.4),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

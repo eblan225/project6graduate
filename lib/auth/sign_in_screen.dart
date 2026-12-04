@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../ui/app_theme.dart';
+import 'degree_cover.dart';
 import 'google_auth.dart';
 import 'google_button.dart';
 
@@ -11,82 +12,171 @@ class SignInScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     body: SafeArea(
-      child: AppPage(
-        children: [
-          const SizedBox(height: 64),
-          const Icon(Icons.school_outlined, size: 56, color: AppStyle.purple),
-          const SizedBox(height: 24),
-          const Text(
-            'Graduate!',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 38,
-              fontWeight: FontWeight.w800,
-              color: AppStyle.purple,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final compact = constraints.maxWidth < 760;
+          final actions = Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'Open your planner',
+                style: TextStyle(
+                  color: AppStyle.ink,
+                  fontSize: compact ? 30 : 37,
+                  height: 1.08,
+                  letterSpacing: -1.4,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                'Map your courses and build a schedule for each semester.',
+                style: TextStyle(
+                  color: AppStyle.muted,
+                  fontSize: 16,
+                  height: 1.5,
+                ),
+              ),
+              const SizedBox(height: 24),
+              FilledButton.icon(
+                onPressed: auth.busy ? null : onGuest,
+                iconAlignment: IconAlignment.end,
+                icon: const Icon(Icons.arrow_forward_rounded, size: 19),
+                label: const Text('Explore without signing in'),
+              ),
+              const SizedBox(height: 12),
+              googleButton(
+                onPressed: auth.ready && !auth.busy ? auth.signIn : null,
+              ),
+              if (!auth.configured)
+                const Padding(
+                  padding: EdgeInsets.only(top: 12),
+                  child: Text(
+                    'Google sign-in is awaiting app setup.',
+                    style: TextStyle(color: AppStyle.muted),
+                  ),
+                ),
+              if (auth.busy)
+                const Padding(
+                  padding: EdgeInsets.all(12),
+                  child: Center(child: CircularProgressIndicator()),
+                ),
+              if (auth.error != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      auth.error!,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                  ),
+                ),
+              const SizedBox(height: 22),
+              const Divider(height: 1, color: AppStyle.rule),
+              const SizedBox(height: 14),
+              const Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.devices_outlined, color: AppStyle.muted, size: 18),
+                  SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'Schedules and degree-plan inputs stay on this device. Goals last for this session; nothing syncs to an account or cloud service.',
+                      style: TextStyle(
+                        color: AppStyle.muted,
+                        fontSize: 13,
+                        height: 1.45,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              if (auth.configured)
+                const Padding(
+                  padding: EdgeInsets.only(top: 10),
+                  child: Text(
+                    'Signing in shares your Google profile and email.',
+                    style: TextStyle(color: AppStyle.muted, fontSize: 13),
+                  ),
+                ),
+            ],
+          );
+          return SingleChildScrollView(
+            padding: EdgeInsets.symmetric(
+              horizontal: compact ? 20 : 42,
+              vertical: compact ? 18 : 32,
             ),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            'Your next chapter starts here.',
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.headlineSmall,
-          ),
-          const SizedBox(height: 32),
-          googleButton(
-            onPressed: auth.ready && !auth.busy ? auth.signIn : null,
-          ),
-          if (auth.busy)
-            const Padding(
-              padding: EdgeInsets.all(16),
-              child: Center(child: CircularProgressIndicator()),
-            ),
-          if (!auth.configured)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 16),
-              child: Text(
-                'Google sign-in is awaiting app setup. You can explore the preview below.',
-                textAlign: TextAlign.center,
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1100),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        const GraduateMark(size: 42),
+                        const SizedBox(width: 8),
+                        const Text(
+                          'Graduate!',
+                          style: TextStyle(
+                            fontSize: 27,
+                            color: AppStyle.ink,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -1.2,
+                          ),
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: compact ? 16 : 22),
+                    const Divider(height: 1, color: AppStyle.rule),
+                    SizedBox(height: compact ? 20 : 38),
+                    if (compact) ...[
+                      const DegreeCover(compact: true),
+                      const SizedBox(height: 26),
+                      actions,
+                    ] else
+                      Row(
+                        children: [
+                          const Expanded(
+                            flex: 6,
+                            child: DegreeCover(compact: false),
+                          ),
+                          SizedBox(
+                            width: constraints.maxWidth > 1000 ? 64 : 32,
+                          ),
+                          Expanded(flex: 5, child: actions),
+                        ],
+                      ),
+                  ],
+                ),
               ),
             ),
-          if (auth.error != null)
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(
-                auth.error!,
-                textAlign: TextAlign.center,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
-            ),
-          const SizedBox(height: 16),
-          TextButton(
-            onPressed: auth.busy ? null : onGuest,
-            child: const Text('Explore without signing in'),
-          ),
-          const SizedBox(height: 24),
-          const Text(
-            'Google shares your basic profile and email to sign you in. Schedules are saved on this device; goals remain in this session. Cloud sync is not connected yet.',
-            textAlign: TextAlign.center,
-            style: TextStyle(height: 1.5, color: Color(0xFF767085)),
-          ),
-        ],
+          );
+        },
       ),
     ),
   );
 }
 
 class AuthGate extends StatefulWidget {
-  const AuthGate({super.key, required this.child});
+  const AuthGate({super.key, required this.child, this.auth});
   final Widget child;
+  final GoogleAuth? auth;
   @override
   State<AuthGate> createState() => _AuthGateState();
 }
 
 class _AuthGateState extends State<AuthGate> {
-  final auth = GoogleAuth();
+  late final GoogleAuth auth;
   bool guest = false;
   @override
   void initState() {
     super.initState();
+    auth = widget.auth ?? GoogleAuth();
     auth.initialize();
   }
 
@@ -111,29 +201,34 @@ class _AuthGateState extends State<AuthGate> {
           SafeArea(
             bottom: false,
             child: Material(
-              color: Colors.white,
-              child: ListTile(
-                leading: Icon(
-                  guest ? Icons.person_outline : Icons.account_circle_outlined,
+              color: AppStyle.surface,
+              child: Container(
+                decoration: const BoxDecoration(
+                  border: Border(bottom: BorderSide(color: AppStyle.border)),
                 ),
-                title: Text(
-                  guest
-                      ? 'Guest preview'
-                      : auth.user!.displayName ?? 'Google account',
-                ),
-                subtitle: guest ? null : Text(auth.user!.email),
-                trailing: TextButton(
-                  onPressed: auth.busy
-                      ? null
-                      : () async {
-                          // Guest session goals reset when the app returns to this gate.
-                          if (guest) {
-                            setState(() => guest = false);
-                          } else {
-                            await auth.signOut();
-                          }
-                        },
-                  child: Text(guest ? 'Sign in' : 'Sign out'),
+                child: ListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 18),
+                  leading: const GraduateMark(size: 42),
+                  title: Text(
+                    guest
+                        ? 'Guest preview'
+                        : auth.user!.displayName ?? 'Google account',
+                  ),
+                  subtitle: guest ? null : Text(auth.user!.email),
+                  trailing: TextButton(
+                    onPressed: auth.busy
+                        ? null
+                        : () async {
+                            if (guest) {
+                              final ended = await auth.endGuestSession();
+                              if (!mounted || !ended) return;
+                              setState(() => guest = false);
+                            } else {
+                              await auth.signOut();
+                            }
+                          },
+                    child: Text(guest ? 'End guest preview' : 'Sign out'),
+                  ),
                 ),
               ),
             ),

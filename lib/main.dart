@@ -19,7 +19,7 @@ class TigerTrackApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'Graduate!',
+    title: 'Graduate',
     debugShowCheckedModeBanner: false,
     theme: AppStyle.theme,
     home: AuthGate(child: _StartScreen(scheduleRepository: scheduleRepository)),
@@ -79,14 +79,17 @@ class _StartScreenState extends State<_StartScreen> {
       destinations: const [
         NavigationDestination(
           icon: Icon(Icons.school_outlined),
+          selectedIcon: Icon(Icons.school, color: AppStyle.teal),
           label: 'My goals',
         ),
         NavigationDestination(
           icon: Icon(Icons.calendar_month_outlined),
+          selectedIcon: Icon(Icons.calendar_month, color: AppStyle.teal),
           label: 'Semesters',
         ),
         NavigationDestination(
           icon: Icon(Icons.account_tree_outlined),
+          selectedIcon: Icon(Icons.account_tree, color: AppStyle.teal),
           label: 'Course map',
         ),
       ],

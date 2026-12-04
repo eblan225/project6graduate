@@ -105,7 +105,12 @@ class GoogleAuth extends ChangeNotifier {
     notifyListeners();
     try {
       await _planningDataCleanup.clear();
-    } catch (_) {
+    } on PlanningDataCleanupException {
+      error = 'Could not clear or restore all local planning data. You are still signed in; check your device storage before retrying.';
+      busy = false;
+      notifyListeners();
+      return false;
+    } on Exception catch (_) {
       error = 'Could not clear local planning data. You are still signed in; please try again.';
       busy = false;
       notifyListeners();
@@ -117,6 +122,27 @@ class GoogleAuth extends ChangeNotifier {
       return true;
     } catch (e) {
       error = 'Could not sign out. Your local planning data was cleared.';
+      return false;
+    } finally {
+      busy = false;
+      notifyListeners();
+    }
+  }
+
+  /// Ends a guest preview only after its device-local planning data is cleared.
+  Future<bool> endGuestSession() async {
+    if (busy) return false;
+    busy = true;
+    error = null;
+    notifyListeners();
+    try {
+      await _planningDataCleanup.clear();
+      return true;
+    } on PlanningDataCleanupException {
+      error = 'Could not clear or restore all local planning data. Guest preview remains open; check your device storage before retrying.';
+      return false;
+    } on Exception catch (_) {
+      error = 'Could not clear local planning data. Guest preview remains open; please try again.';
       return false;
     } finally {
       busy = false;

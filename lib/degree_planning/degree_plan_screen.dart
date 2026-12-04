@@ -29,6 +29,8 @@ class _DegreePlanScreenState extends State<DegreePlanScreen> {
   String? loadError;
   String? planError;
   DegreePlanEstimate? estimate;
+  DegreePlanInput? unsavedInput;
+  bool saving = false;
 
   @override
   void initState() {
@@ -90,6 +92,14 @@ class _DegreePlanScreenState extends State<DegreePlanScreen> {
       completedCourseCodes: _parseCourseCodes(completedCoursesController.text),
       requiredCourseCodes: _parseCourseCodes(requiredCoursesController.text),
     );
+    if (input.completedCredits + input.currentTermCredits >
+        input.totalCreditsRequired) {
+      setState(() {
+        planError = 'Completed and in-progress credits cannot exceed the total credits required.';
+        estimate = null;
+      });
+      return;
+    }
     final result = DegreePlanner.calculate(input);
     if (result == null) {
       setState(() {
@@ -101,18 +111,22 @@ class _DegreePlanScreenState extends State<DegreePlanScreen> {
     setState(() {
       planError = null;
       estimate = result;
+      unsavedInput = input;
     });
+    await _saveInput(input);
+  }
+
+  Future<void> _saveInput(DegreePlanInput input) async {
+    if (saving) return;
+    setState(() => saving = true);
     try {
       await repository.save(input);
+      if (mounted) setState(() => unsavedInput = null);
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'The estimate is ready, but could not be saved on this device.',
-          ),
-        ),
-      );
+      setState(() => unsavedInput = input);
+    } finally {
+      if (mounted) setState(() => saving = false);
     }
   }
 
@@ -176,12 +190,18 @@ class _DegreePlanScreenState extends State<DegreePlanScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      Text(
+                        'Credit totals',
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: 10),
                       TextFormField(
                         controller: totalCreditsController,
                         keyboardType: TextInputType.number,
                         decoration: const InputDecoration(
-                          labelText: 'Total credits required for your degree',
+                          labelText: 'Total degree credits',
                           helperText: 'Use the total shown by your official LSU degree audit.',
+                          helperMaxLines: 2,
                         ),
                         validator: (value) =>
                             _validateCredits(value, allowZero: false),
@@ -191,7 +211,7 @@ class _DegreePlanScreenState extends State<DegreePlanScreen> {
                         controller: completedCreditsController,
                         keyboardType: TextInputType.number,
                         decoration: const InputDecoration(
-                          labelText: 'Credits completed before this term',
+                          labelText: 'Completed credits',
                         ),
                         validator: (value) =>
                             _validateCredits(value, allowZero: true),
@@ -201,19 +221,25 @@ class _DegreePlanScreenState extends State<DegreePlanScreen> {
                         controller: currentCreditsController,
                         keyboardType: TextInputType.number,
                         decoration: const InputDecoration(
-                          labelText: 'Credits in progress this term',
+                          labelText: 'In-progress credits',
                         ),
                         validator: (value) =>
                             _validateCredits(value, allowZero: true),
                       ),
                       const SizedBox(height: 14),
+                      Text(
+                        'Optional course-code comparison',
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: 10),
                       TextFormField(
                         controller: completedCoursesController,
                         minLines: 2,
                         maxLines: 5,
                         decoration: const InputDecoration(
-                          labelText: 'Courses completed or in progress',
+                          labelText: 'Completed course codes',
                           helperText: 'Optional. Enter course codes, one per line (example: MATH 1550).',
+                          helperMaxLines: 2,
                           alignLabelWithHint: true,
                         ),
                       ),
@@ -223,12 +249,18 @@ class _DegreePlanScreenState extends State<DegreePlanScreen> {
                         minLines: 2,
                         maxLines: 5,
                         decoration: const InputDecoration(
-                          labelText: 'Required course codes from your audit',
+                          labelText: 'Required course codes',
                           helperText: 'Optional. Remaining codes are calculated by matching this list above.',
+                          helperMaxLines: 2,
                           alignLabelWithHint: true,
                         ),
                       ),
                       const SizedBox(height: 14),
+                      Text(
+                        'Semester timing',
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: 10),
                       DropdownButtonFormField<AcademicTerm>(
                         initialValue: currentTerm,
                         decoration: const InputDecoration(
@@ -276,25 +308,60 @@ class _DegreePlanScreenState extends State<DegreePlanScreen> {
                       ),
                       if (planError != null) ...[
                         const SizedBox(height: 8),
-                        Text(
-                          planError!,
-                          style: TextStyle(
-                            color: Theme.of(context).colorScheme.error,
+                        Semantics(
+                          liveRegion: true,
+                          child: Text(
+                            planError!,
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.error,
+                            ),
                           ),
                         ),
                       ],
                       const SizedBox(height: 12),
                       FilledButton.icon(
-                        onPressed: _calculateAndSave,
-                        icon: const Icon(Icons.calculate_outlined),
-                        label: const Text('Calculate and save'),
+                        onPressed: saving ? null : _calculateAndSave,
+                        icon: saving
+                            ? const SizedBox.square(
+                                dimension: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Icon(Icons.calculate_outlined),
+                        label: Text(saving ? 'Saving…' : 'Calculate and save'),
                       ),
+                      if (unsavedInput != null) ...[
+                        const SizedBox(height: 12),
+                        Semantics(
+                          liveRegion: true,
+                          child: Text(
+                            'Your estimate is ready, but could not be saved on this device.',
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.error,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        OutlinedButton.icon(
+                          onPressed: saving
+                              ? null
+                              : () => _saveInput(unsavedInput!),
+                          icon: const Icon(Icons.refresh),
+                          label: const Text('Retry saving estimate'),
+                        ),
+                      ],
                     ],
                   ),
                 ),
                 if (estimate case final result?) ...[
                   const SizedBox(height: 24),
-                  _EstimateSummary(estimate: result),
+                  _EstimateSummary(
+                    estimate: result,
+                    totalCredits:
+                        result.earnedOrCurrentCredits +
+                        result.futureCreditsNeeded,
+                  ),
                   if (result.remainingCourseCodes.isNotEmpty) ...[
                     const SizedBox(height: 18),
                     Text(
@@ -327,7 +394,7 @@ class _DegreePlanScreenState extends State<DegreePlanScreen> {
                       child: ListTile(
                         leading: const Icon(
                           Icons.calendar_month_outlined,
-                          color: AppStyle.purple,
+                          color: AppStyle.primary,
                         ),
                         title: Text(load.term.label),
                         trailing: Text(
@@ -348,44 +415,67 @@ class _DegreePlanScreenState extends State<DegreePlanScreen> {
 }
 
 class _EstimateSummary extends StatelessWidget {
-  const _EstimateSummary({required this.estimate});
+  const _EstimateSummary({required this.estimate, required this.totalCredits});
   final DegreePlanEstimate estimate;
+  final int totalCredits;
 
   @override
-  Widget build(BuildContext context) => Card(
-    color: AppStyle.purple.withValues(alpha: 0.08),
-    child: Padding(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'CREDIT LOAD ESTIMATE',
-            style: TextStyle(
-              fontSize: 11,
-              letterSpacing: 1,
-              fontWeight: FontWeight.w700,
+  Widget build(BuildContext context) {
+    final progress = totalCredits == 0
+        ? 0.0
+        : (estimate.earnedOrCurrentCredits / totalCredits).clamp(0.0, 1.0);
+    final percentage = (progress * 100).round();
+
+    return Card(
+      color: AppStyle.softGreen,
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'CREDIT LOAD ESTIMATE',
+              style: TextStyle(
+                fontSize: 11,
+                letterSpacing: 1,
+                fontWeight: FontWeight.w700,
+              ),
             ),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            '${estimate.futureCreditsNeeded} credits left after this term',
-            style: Theme.of(context).textTheme.titleLarge
-                ?.copyWith(fontWeight: FontWeight.w800),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'Plan for about ${estimate.minimumCreditsPerTerm} credits per future term across ${estimate.termLoads.length} terms.',
-          ),
-          const SizedBox(height: 6),
-          Text(
-            '${estimate.earnedOrCurrentCredits} completed or in-progress credits counted.',
-            style: const TextStyle(color: Color(0xFF767085)),
-          ),
-        ],
+            const SizedBox(height: 12),
+            Text(
+              '${estimate.futureCreditsNeeded} credits left after this term',
+              style: Theme.of(context).textTheme.titleLarge
+                  ?.copyWith(fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: 16),
+            Semantics(
+              label: 'Degree credit progress',
+              value:
+                  '$percentage percent, ${estimate.earnedOrCurrentCredits} of $totalCredits credits completed or in progress',
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: LinearProgressIndicator(
+                  value: progress.toDouble(),
+                  minHeight: 10,
+                  backgroundColor: Colors.white,
+                  color: AppStyle.green,
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              '${estimate.earnedOrCurrentCredits} of $totalCredits credits counted ($percentage%).',
+              style: const TextStyle(color: AppStyle.secondaryText),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Plan for about ${estimate.minimumCreditsPerTerm} credits per future term across ${estimate.termLoads.length} terms.',
+            ),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _Notice extends StatelessWidget {

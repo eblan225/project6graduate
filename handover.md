@@ -1,6 +1,6 @@
 # Project 6 handover
 
-Updated 5 November 2026. This handover distinguishes the current schedule prototype from the intended LSU degree-planning product.
+Updated 4 December 2026. This handover distinguishes the current schedule prototype from the intended LSU degree-planning product and records the final targeted demonstration review.
 
 ## Product goal
 
@@ -20,12 +20,22 @@ The active app flow is titled **Graduate!** and supports manual semester schedul
 - Enter the total credit requirement from an official audit, completed credits, current-term credits, current term, graduation target, and whether summer terms are part of the plan.
 - Optionally enter completed/in-progress course codes and required course codes from an audit; the planner compares normalized codes and lists requirements not found in the completed/in-progress list.
 - Calculate the credits remaining after the current term and an even future-term load through the selected graduation term. Plan inputs are saved locally.
+- Import XLSX or PDF course data into a review step before applying it. Synthetic XLSX and the public CSC DSA flowchart PDF were opened to their review screens on the Pixel 7 emulator; neither was applied, and the two existing schedules were left intact.
+- Course-map connector lines use a stronger inactive contrast color. Course cards and term headers expand with larger text; an 180% text-scale widget regression test passes.
 
 `ScheduleRepository` and `DegreePlanRepository` separate app screens from storage. Their preferences implementations store JSON using Flutter shared preferences. `ScheduleClass`, `SemesterSchedule`, and `DegreePlanInput` define local records and JSON mapping. `DegreePlanner` is a pure calculation module for the future-term credit estimate. `TigerTrackApp` accepts a schedule repository override for testability.
 
 The older `lib/models/academic_models.dart`, `lib/data/`, and `lib/screens/` files are scaffolding for course-level degree planning and are not part of the active Graduate! navigation flow. The current planner can compare manually supplied course-code lists, but it does not import Workday data or verify that the manually supplied requirements are complete or correct for a student's program/catalog year. Its credit estimate uses aggregate totals and does not account for prerequisites, course availability, credit caps, or LSU policies.
 
-The app now starts with a Google sign-in or guest-preview gate. Google OAuth platform setup is documented in `docs/GOOGLE_SIGN_IN.md`; sign-in is not configured until those platform credentials are supplied, and it does not provide cloud sync. Degree timeline preferences are kept in the active session. Sign-in/out resets those session preferences, while semester schedules and degree-plan inputs remain saved locally on the device.
+The app now starts with a Google sign-in or guest-preview gate. Google OAuth platform setup is documented in `docs/GOOGLE_SIGN_IN.md`; sign-in is not configured until those platform credentials are supplied, and it does not provide cloud sync. Degree timeline preferences are kept in the active session. Ending a guest preview or signing out clears the local semester schedules and degree-plan inputs; unrelated device preferences are preserved. If cleanup fails, the current session stays open so the user can retry.
+
+Google OAuth was not tested: no OAuth client IDs or `android/app/google-services.json` are configured in this checkout. Android's accessibility hierarchy exposed descriptive control names and labels, and the main course-map large-text layout was tested at 180%. The final redesign pass also checked the degree planner with enlarged system text and its course-code helper messages now wrap. Spoken TalkBack output and a full WCAG audit remain unverified. The inactive course-map dependency connector color was raised to improve contrast; other screens still need a complete contrast and accessibility audit.
+
+## Visual design and final verification
+
+The current active screens use the provided Graduate G and wordmark assets, the upstream staircase cover illustration, and a shared green/teal/blue/navy Material 3 system. My goals includes a live semester timeline preview. Semesters uses a clear title, saved count, and compact schedule cards; its New schedule control stays inline so it does not cover the footer. Pixel 7 screenshots are retained locally under `screenshots/ui-redesign/` and excluded from GitHub because some show saved guest schedules; see `DESIGN_SYSTEM.md` and `UI_REDESIGN_REPORT.md` for details.
+
+Fresh local checks used Flutter 3.50.0 / Dart 3.14.0: format (49 files), analysis, Android debug build, and four focused brand/timeline tests passed. A prior 10-test isolated redesign suite included the 1.3 text-scale planner case. Full app tests remain blocked before test discovery by the missing Visual Studio C++ component required by the Windows PDFium hook. The Pixel 7 was rebooted normally and the integrated APK installed in place; its existing schedules remain, guest preview is active, and font scale is 1.0. No hosted Actions run for the integrated changes is recorded yet.
 
 ## Persistence and data limits
 

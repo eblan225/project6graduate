@@ -1,5 +1,7 @@
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:project6graduate/auth/google_auth.dart';
+import 'package:project6graduate/auth/sign_in_screen.dart';
 import 'package:project6graduate/auth/user_planning_data_cleanup.dart';
 import 'package:project6graduate/degree_planning/degree_plan.dart';
 import 'package:project6graduate/degree_planning/degree_plan_repository.dart';
@@ -101,6 +103,81 @@ void main() {
       auth.dispose();
     },
   );
+
+  testWidgets('ending a guest preview clears only planning records', (
+    tester,
+  ) async {
+    final schedules = PreferencesScheduleRepository();
+    final degreePlans = PreferencesDegreePlanRepository();
+    final preferences = SharedPreferencesAsync();
+    await schedules.save([
+      SemesterSchedule(
+        name: 'Fall 2026',
+        classes: [ScheduleClass(name: 'MATH 1550')],
+      ),
+    ]);
+    await degreePlans.save(_plan);
+    await preferences.setBool('unrelated_theme_setting', true);
+    final auth = GoogleAuth(
+      planningDataCleanup: UserPlanningDataCleanup(
+        schedules: schedules,
+        degreePlans: degreePlans,
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: AuthGate(auth: auth, child: const Text('Guest planning view')),
+      ),
+    );
+    await tester.tap(find.text('Explore without signing in'));
+    await tester.pumpAndSettle();
+    expect(find.text('Guest planning view'), findsOneWidget);
+
+    await tester.tap(find.text('End guest preview'));
+    await tester.pumpAndSettle();
+    expect(find.text('Explore without signing in'), findsOneWidget);
+    expect(await schedules.load(), isEmpty);
+    expect(await degreePlans.load(), isNull);
+    expect(await preferences.getBool('unrelated_theme_setting'), isTrue);
+
+    // A fresh guest preview uses the same device-wide repositories, which are
+    // now empty and cannot expose the previous guest's planning data.
+    await tester.tap(find.text('Explore without signing in'));
+    await tester.pumpAndSettle();
+    expect(await PreferencesScheduleRepository().load(), isEmpty);
+    expect(await PreferencesDegreePlanRepository().load(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('guest cleanup failure keeps the preview open and explains why', (
+    tester,
+  ) async {
+    final scheduleRepository = _MemoryScheduleRepository()
+      ..saved = [SemesterSchedule(name: 'Fall 2026', classes: [])];
+    final degreePlanRepository = _FailingDegreePlanRepository(_plan);
+    final auth = GoogleAuth(
+      planningDataCleanup: UserPlanningDataCleanup(
+        schedules: scheduleRepository,
+        degreePlans: degreePlanRepository,
+      ),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: AuthGate(auth: auth, child: const Text('Guest planning view')),
+      ),
+    );
+    await tester.tap(find.text('Explore without signing in'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('End guest preview'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Guest planning view'), findsOneWidget);
+    expect(find.textContaining('Guest preview remains open'), findsOneWidget);
+    expect((await scheduleRepository.load()).single.name, 'Fall 2026');
+    expect(degreePlanRepository.saved, same(_plan));
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
 }
 
 final _plan = DegreePlanInput(
@@ -113,23 +190,35 @@ final _plan = DegreePlanInput(
 );
 
 class _MemoryScheduleRepository implements ScheduleRepository {
-  @override
-  Future<void> clear() async {}
+  List<SemesterSchedule> saved = [];
 
   @override
-  Future<List<SemesterSchedule>> load() async => [];
+  Future<void> clear() async {
+    saved = [];
+  }
 
   @override
-  Future<void> save(List<SemesterSchedule> schedules) async {}
+  Future<List<SemesterSchedule>> load() async => saved;
+
+  @override
+  Future<void> save(List<SemesterSchedule> schedules) async {
+    saved = schedules;
+  }
 }
 
 class _FailingDegreePlanRepository implements DegreePlanRepository {
-  @override
-  Future<void> clear() => Future.error(StateError('storage unavailable'));
+  _FailingDegreePlanRepository([this.saved]);
+
+  DegreePlanInput? saved;
 
   @override
-  Future<DegreePlanInput?> load() async => null;
+  Future<void> clear() => Future.error(Exception('storage unavailable'));
 
   @override
-  Future<void> save(DegreePlanInput input) async {}
+  Future<DegreePlanInput?> load() async => saved;
+
+  @override
+  Future<void> save(DegreePlanInput input) async {
+    saved = input;
+  }
 }

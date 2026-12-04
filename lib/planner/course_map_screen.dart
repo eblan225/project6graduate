@@ -356,7 +356,7 @@ class _CourseMapScreenState extends State<CourseMapScreen> {
       final count = issues.values.where((v) => v.isNotEmpty).length;
       return Scaffold(
         appBar: AppBar(
-          toolbarHeight: 44,
+          toolbarHeight: 62,
           title: const Text('Course map', style: TextStyle(fontSize: 18)),
           actions: [
             IconButton(
@@ -491,7 +491,14 @@ class _CourseMapScreenState extends State<CourseMapScreen> {
             Expanded(
               child: LayoutBuilder(
                 builder: (context, constraints) {
-                  const laneWidth = 150.0, cardHeight = 76.0, step = 94.0;
+                  const laneWidth = 150.0;
+                  final textScale = math.max(
+                    1.0,
+                    MediaQuery.textScalerOf(context).scale(1.0),
+                  );
+                  final cardHeight = 76.0 + 140.0 * (textScale - 1.0);
+                  final headerHeight = 52.0 * textScale;
+                  final step = cardHeight + 18.0;
                   final groups = List.generate(
                     columns,
                     (i) => widget.plan.courses
@@ -500,14 +507,15 @@ class _CourseMapScreenState extends State<CourseMapScreen> {
                   );
                   final height = math.max(
                     constraints.maxHeight,
-                    90 + groups.map((g) => g.length).reduce(math.max) * step,
+                    90 * textScale +
+                        groups.map((g) => g.length).reduce(math.max) * step,
                   );
                   final positions = <String, Offset>{};
                   for (var i = 0; i < groups.length; i++) {
                     for (var j = 0; j < groups[i].length; j++) {
                       positions[groups[i][j].id] = Offset(
                         i * laneWidth + 16,
-                        70 + j * step,
+                        70 * textScale + j * step,
                       );
                     }
                   }
@@ -533,7 +541,7 @@ class _CourseMapScreenState extends State<CourseMapScreen> {
                               child: Container(
                                 decoration: BoxDecoration(
                                   color: i.isEven
-                                      ? const Color(0xFFF1EEF8)
+                                      ? const Color(0xFFF0F5F2)
                                       : Colors.white,
                                   border: const Border(
                                     right: BorderSide(color: Color(0xFFE3DFEF)),
@@ -554,18 +562,18 @@ class _CourseMapScreenState extends State<CourseMapScreen> {
                           for (var i = 0; i < columns; i++)
                             Positioned(
                               left: i * laneWidth + 12,
-                              top: 8,
+                              top: 8 * textScale,
                               width: laneWidth - 24,
                               child: DragTarget<String>(
                                 onAcceptWithDetails: (details) =>
                                     widget.plan.move(details.data, i + 1),
                                 builder: (context, incoming, rejected) => Container(
-                                  height: 52,
+                                  height: headerHeight,
                                   padding: const EdgeInsets.all(6),
                                   decoration: BoxDecoration(
                                     color: incoming.isNotEmpty
-                                        ? const Color(0xFFDDD5FF)
-                                        : const Color(0xFFECE8F8),
+                                        ? const Color(0xFFDCEFE5)
+                                        : AppStyle.softGreen,
                                     borderRadius: BorderRadius.circular(12),
                                   ),
                                   child: Column(
@@ -629,68 +637,89 @@ class _CourseMapScreenState extends State<CourseMapScreen> {
     },
   );
 
-  Widget _card(TemplateCourse c, List<String> issues) => Material(
-    color: widget.plan.status(c.id) == PlanStatus.completed
-        ? const Color(0xFFE3F4E9)
-        : Colors.white,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(8),
-      side: BorderSide(
-        color: selected == c.id
-            ? AppStyle.purple
-            : issues.isNotEmpty
-            ? const Color(0xFFAD701D)
-            : const Color(0xFFD7D1E6),
-        width: selected == c.id ? 2 : 1,
-      ),
-    ),
-    child: InkWell(
-      borderRadius: BorderRadius.circular(8),
-      onTap: () => details(c),
-      child: Padding(
-        padding: const EdgeInsets.all(6),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    widget.plan.label(c),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-                if (issues.isNotEmpty)
-                  const Icon(
-                    Icons.warning_amber_rounded,
-                    size: 12,
-                    color: Color(0xFFAD701D),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Expanded(
-              child: Text(
-                c.title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 10),
-              ),
-            ),
-            Text(
-              '${c.credits} credits${c.minimumC ? ' · C' : ''}${c.offered == null ? '' : ' · ${c.offered}'}',
-              style: const TextStyle(fontSize: 10),
-            ),
-          ],
+  Widget _card(TemplateCourse c, List<String> issues) {
+    final status = widget.plan.status(c.id);
+    final statusColor = status == PlanStatus.completed
+        ? AppStyle.green
+        : AppStyle.blue;
+    final statusIcon = status == PlanStatus.completed
+        ? Icons.check_circle_outline
+        : Icons.timelapse;
+    final statusLabel = status == PlanStatus.completed
+        ? 'Completed'
+        : 'In progress';
+
+    return Material(
+      color: status == PlanStatus.completed
+          ? const Color(0xFFE5F1E8)
+          : Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(8),
+        side: BorderSide(
+          color: selected == c.id
+              ? AppStyle.primary
+              : issues.isNotEmpty
+              ? const Color(0xFFAD701D)
+              : AppStyle.border,
+          width: selected == c.id ? 2 : 1,
         ),
       ),
-    ),
-  );
+      child: InkWell(
+        borderRadius: BorderRadius.circular(8),
+        onTap: () => details(c),
+        child: Padding(
+          padding: const EdgeInsets.all(6),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      widget.plan.label(c),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  if (issues.isNotEmpty)
+                    const Tooltip(
+                      message: 'Review course requirements',
+                      child: Icon(
+                        Icons.warning_amber_rounded,
+                        size: 15,
+                        color: Color(0xFF8A5200),
+                      ),
+                    ),
+                  if (status != PlanStatus.planned)
+                    Tooltip(
+                      message: statusLabel,
+                      child: Icon(statusIcon, size: 15, color: statusColor),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Expanded(
+                child: Text(
+                  c.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 10),
+                ),
+              ),
+              Text(
+                '${c.credits} credits${c.minimumC ? ' · C' : ''}${c.offered == null ? '' : ' · ${c.offered}'}',
+                style: const TextStyle(fontSize: 10),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _DependencyPainter extends CustomPainter {
@@ -712,8 +741,8 @@ class _DependencyPainter extends CustomPainter {
       final to = positions[link.to]! + Offset(0, cardHeight / 2);
       final paint = Paint()
         ..color = active
-            ? (link.concurrent ? const Color(0xFF0A8178) : AppStyle.purple)
-            : const Color(0xFFB9B1CB)
+            ? (link.concurrent ? AppStyle.blue : AppStyle.primary)
+            : const Color(0xFF8A829C)
         ..strokeWidth = active ? 2.7 : 1.1
         ..style = PaintingStyle.stroke;
       final path = Path()..moveTo(from.dx, from.dy);

@@ -186,7 +186,7 @@ void main() {
       await tester.tap(find.text('Explore without signing in'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextFormField).first, 'Physics');
-      await tester.tap(find.text('Sign in'));
+      await tester.tap(find.text('End guest preview'));
       await tester.pumpAndSettle();
       expect(find.text('Explore without signing in'), findsOneWidget);
       await tester.tap(find.text('Explore without signing in'));

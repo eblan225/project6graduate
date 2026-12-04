@@ -185,22 +185,19 @@ class SchedulesScreenState extends State<SchedulesScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text(
-        'Graduate!',
-        style: TextStyle(color: AppStyle.purple, fontWeight: FontWeight.w800),
-      ),
+      title: const Text('Semesters'),
       actions: [
         IconButton(
           tooltip: 'Degree credit planner',
-          icon: const Icon(Icons.school_outlined),
+          icon: const Icon(Icons.calculate_outlined),
           onPressed: () => Navigator.push(
             context,
             MaterialPageRoute<void>(builder: (_) => const DegreePlanScreen()),
           ),
         ),
         IconButton(
-          tooltip: 'About this preview',
-          icon: const Icon(Icons.settings_outlined),
+          tooltip: 'About Graduate',
+          icon: const Icon(Icons.info_outline_rounded),
           onPressed: () => showModalBottomSheet<void>(
             context: context,
             showDragHandle: true,
@@ -252,48 +249,69 @@ class SchedulesScreenState extends State<SchedulesScreen> {
         : AppPage(
             children: [
               const SizedBox(height: 16),
-              const Text(
-                'Your next chapter,\none semester at a time.',
-                style: TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.w700,
-                  height: 1.2,
-                ),
+              Text(
+                'Plan one semester at a time.',
+                style: Theme.of(context).textTheme.headlineMedium,
               ),
               const SizedBox(height: 12),
               const Text(
-                'A home for your classes and the plans ahead.',
-                style: TextStyle(color: Color(0xFF767085)),
+                'Keep your course map and saved schedules close.',
+                style: TextStyle(color: AppStyle.secondaryText),
+              ),
+              const SizedBox(height: 18),
+              FilledButton.icon(
+                onPressed: create,
+                icon: const Icon(Icons.add),
+                label: const Text('New schedule'),
               ),
               const SizedBox(height: 28),
               if (widget.coursePlan != null) ...[
                 ListenableBuilder(
                   listenable: widget.coursePlan!,
                   builder: (context, _) => Card(
+                    color: AppStyle.softGreen,
                     child: Padding(
                       padding: const EdgeInsets.all(20),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Icon(
-                            Icons.account_tree_outlined,
-                            color: AppStyle.purple,
-                            size: 32,
+                          const Row(
+                            children: [
+                              Icon(
+                                Icons.account_tree_outlined,
+                                color: AppStyle.teal,
+                                size: 24,
+                              ),
+                              SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  'Your degree path',
+                                  style: TextStyle(
+                                    fontSize: 22,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: -0.5,
+                                    color: AppStyle.ink,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(height: 12),
-                          Text(
-                            'Your degree path',
-                            style: Theme.of(context).textTheme.titleLarge,
-                          ),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: 10),
                           const Text(
                             'Start with your full degree flowchart, then build a schedule for each semester.',
+                            style: TextStyle(
+                              color: AppStyle.secondaryText,
+                              height: 1.45,
+                            ),
                           ),
-                          const SizedBox(height: 12),
                           Text(
                             widget.coursePlan!.hasImportedCourses
-                                ? '${widget.coursePlan!.courses.length} courses and requirements in your degree map'
-                                : 'A Computer Engineering example is available. Upload your flowchart to use your own degree path.',
+                                ? '${widget.coursePlan!.courses.length} courses and requirements in your degree map.'
+                                : 'Explore the Computer Engineering example or upload your own degree flowchart.',
+                            style: const TextStyle(
+                              color: AppStyle.secondaryText,
+                              height: 1.45,
+                            ),
                           ),
                           const SizedBox(height: 16),
                           Wrap(
@@ -317,7 +335,7 @@ class SchedulesScreenState extends State<SchedulesScreen> {
                             'Your degree map stays in this session.',
                             style: TextStyle(
                               fontSize: 12,
-                              color: Color(0xFF767085),
+                              color: AppStyle.secondaryText,
                             ),
                           ),
                         ],
@@ -327,16 +345,25 @@ class SchedulesScreenState extends State<SchedulesScreen> {
                 ),
                 const SizedBox(height: 28),
               ],
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 12,
+                runSpacing: 6,
                 children: [
                   Text(
                     'Semester schedules',
-                    style: Theme.of(context).textTheme.titleLarge,
+                    style: const TextStyle(
+                      fontSize: 24,
+                      height: 1.15,
+                      letterSpacing: -0.7,
+                      fontWeight: FontWeight.w700,
+                      color: AppStyle.ink,
+                    ),
                   ),
                   Text(
-                    '${schedules.length} ${schedules.length == 1 ? 'semester' : 'semesters'}',
-                    style: const TextStyle(color: Color(0xFF767085)),
+                    '${schedules.length} saved',
+                    style: const TextStyle(color: AppStyle.muted),
                   ),
                 ],
               ),
@@ -375,13 +402,24 @@ class SchedulesScreenState extends State<SchedulesScreen> {
               for (final schedule in _visibleSchedules)
                 Card(
                   child: ListTile(
-                    contentPadding: const EdgeInsets.all(20),
-                    leading: const Icon(
-                      Icons.calendar_month_outlined,
-                      color: AppStyle.purple,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 6,
                     ),
-                    title: Text(schedule.name),
-                    subtitle: Text('${schedule.classes.length} classes'),
+                    leading: const CircleAvatar(
+                      backgroundColor: AppStyle.softGreen,
+                      child: Icon(
+                        Icons.calendar_month_outlined,
+                        color: AppStyle.teal,
+                      ),
+                    ),
+                    title: Text(
+                      schedule.name,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    subtitle: Text(
+                      '${schedule.classes.length} ${schedule.classes.length == 1 ? 'class' : 'classes'}',
+                    ),
                     trailing: PopupMenuButton<String>(
                       tooltip: 'Schedule actions',
                       onSelected: (action) {
@@ -402,17 +440,10 @@ class SchedulesScreenState extends State<SchedulesScreen> {
               const SizedBox(height: 16),
               const Text(
                 'Saved on this device • No account or cloud sync.',
-                style: TextStyle(fontSize: 12, color: Color(0xFF767085)),
+                style: TextStyle(fontSize: 12, color: AppStyle.secondaryText),
               ),
-              const SizedBox(height: 96),
+              const SizedBox(height: 24),
             ],
-          ),
-    floatingActionButton: loading || loadError != null
-        ? null
-        : FloatingActionButton.extended(
-            onPressed: create,
-            icon: const Icon(Icons.edit_outlined),
-            label: const Text('New schedule'),
           ),
   );
 }
