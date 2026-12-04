@@ -186,7 +186,7 @@ class SchedulesScreenState extends State<SchedulesScreen> {
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
       title: const Text(
-        'Graduate!',
+        'Semesters',
         style: TextStyle(color: AppStyle.purple, fontWeight: FontWeight.w800),
       ),
       actions: [
@@ -200,7 +200,7 @@ class SchedulesScreenState extends State<SchedulesScreen> {
         ),
         IconButton(
           tooltip: 'About this preview',
-          icon: const Icon(Icons.settings_outlined),
+          icon: const Icon(Icons.info_outline_rounded),
           onPressed: () => showModalBottomSheet<void>(
             context: context,
             showDragHandle: true,
@@ -251,49 +251,46 @@ class SchedulesScreenState extends State<SchedulesScreen> {
           )
         : AppPage(
             children: [
-              const SizedBox(height: 16),
-              const Text(
-                'Your next chapter,\none semester at a time.',
-                style: TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.w700,
-                  height: 1.2,
-                ),
-              ),
-              const SizedBox(height: 12),
-              const Text(
-                'A home for your classes and the plans ahead.',
-                style: TextStyle(color: Color(0xFF767085)),
-              ),
-              const SizedBox(height: 28),
               if (widget.coursePlan != null) ...[
                 ListenableBuilder(
                   listenable: widget.coursePlan!,
                   builder: (context, _) => Card(
+                    color: AppStyle.lilac,
                     child: Padding(
                       padding: const EdgeInsets.all(20),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Icon(
-                            Icons.account_tree_outlined,
-                            color: AppStyle.purple,
-                            size: 32,
+                          const Row(
+                            children: [
+                              Icon(
+                                Icons.account_tree_outlined,
+                                color: AppStyle.plum,
+                                size: 24,
+                              ),
+                              SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  'Your degree path',
+                                  style: TextStyle(
+                                    fontSize: 22,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: -0.5,
+                                    color: AppStyle.ink,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(height: 12),
-                          Text(
-                            'Your degree path',
-                            style: Theme.of(context).textTheme.titleLarge,
-                          ),
-                          const SizedBox(height: 8),
-                          const Text(
-                            'Start with your full degree flowchart, then build a schedule for each semester.',
-                          ),
-                          const SizedBox(height: 12),
+                          const SizedBox(height: 10),
                           Text(
                             widget.coursePlan!.hasImportedCourses
-                                ? '${widget.coursePlan!.courses.length} courses and requirements in your degree map'
-                                : 'A Computer Engineering example is available. Upload your flowchart to use your own degree path.',
+                                ? '${widget.coursePlan!.courses.length} courses and requirements in your degree map.'
+                                : 'Explore the Computer Engineering example or upload your own degree flowchart.',
+                            style: const TextStyle(
+                              color: AppStyle.muted,
+                              height: 1.45,
+                            ),
                           ),
                           const SizedBox(height: 16),
                           Wrap(
@@ -327,16 +324,25 @@ class SchedulesScreenState extends State<SchedulesScreen> {
                 ),
                 const SizedBox(height: 28),
               ],
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 12,
+                runSpacing: 6,
                 children: [
-                  Text(
+                  const Text(
                     'Semester schedules',
-                    style: Theme.of(context).textTheme.titleLarge,
+                    style: TextStyle(
+                      fontSize: 24,
+                      height: 1.15,
+                      letterSpacing: -0.7,
+                      fontWeight: FontWeight.w700,
+                      color: AppStyle.ink,
+                    ),
                   ),
                   Text(
-                    '${schedules.length} ${schedules.length == 1 ? 'semester' : 'semesters'}',
-                    style: const TextStyle(color: Color(0xFF767085)),
+                    '${schedules.length} saved',
+                    style: const TextStyle(color: AppStyle.muted),
                   ),
                 ],
               ),
@@ -364,7 +370,8 @@ class SchedulesScreenState extends State<SchedulesScreen> {
                 const EmptyPanel(
                   icon: Icons.event_note_outlined,
                   title: 'A fresh start',
-                  message: 'No semester schedules yet. Start with your degree path above, then create one semester using its map courses or your own class list.',
+                  message:
+                      'Create a semester schedule to start adding classes.',
                 )
               else if (_visibleSchedules.isEmpty)
                 const EmptyPanel(
@@ -375,13 +382,24 @@ class SchedulesScreenState extends State<SchedulesScreen> {
               for (final schedule in _visibleSchedules)
                 Card(
                   child: ListTile(
-                    contentPadding: const EdgeInsets.all(20),
-                    leading: const Icon(
-                      Icons.calendar_month_outlined,
-                      color: AppStyle.purple,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 6,
                     ),
-                    title: Text(schedule.name),
-                    subtitle: Text('${schedule.classes.length} classes'),
+                    leading: const CircleAvatar(
+                      backgroundColor: AppStyle.lilac,
+                      child: Icon(
+                        Icons.calendar_month_outlined,
+                        color: AppStyle.plum,
+                      ),
+                    ),
+                    title: Text(
+                      schedule.name,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    subtitle: Text(
+                      '${schedule.classes.length} ${schedule.classes.length == 1 ? 'class' : 'classes'}',
+                    ),
                     trailing: PopupMenuButton<String>(
                       tooltip: 'Schedule actions',
                       onSelected: (action) {
@@ -411,7 +429,7 @@ class SchedulesScreenState extends State<SchedulesScreen> {
         ? null
         : FloatingActionButton.extended(
             onPressed: create,
-            icon: const Icon(Icons.edit_outlined),
+            icon: const Icon(Icons.add_rounded),
             label: const Text('New schedule'),
           ),
   );
