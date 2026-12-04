@@ -79,14 +79,17 @@ class _StartScreenState extends State<_StartScreen> {
       destinations: const [
         NavigationDestination(
           icon: Icon(Icons.school_outlined),
+          selectedIcon: Icon(Icons.school, color: AppStyle.plum),
           label: 'My goals',
         ),
         NavigationDestination(
           icon: Icon(Icons.calendar_month_outlined),
+          selectedIcon: Icon(Icons.calendar_month, color: AppStyle.plum),
           label: 'Semesters',
         ),
         NavigationDestination(
           icon: Icon(Icons.account_tree_outlined),
+          selectedIcon: Icon(Icons.account_tree, color: AppStyle.plum),
           label: 'Course map',
         ),
       ],
