@@ -35,7 +35,7 @@ Google identity is not cloud sync or backend authentication. Schedules and degre
 - Moved the Semesters “New schedule” action into the scrolling content so it does not cover the footer. Kept the course-map pan/edit model and the single vertical ListView layout for ordinary pages.
 - Made degree-planner optional course-code instructions wrap at large system text. Pixel 7 screenshots show the final screens and existing saved schedules; the captures are retained locally and excluded from the GitHub commit because they show guest-session schedule data.
 - Manually integrated the three upstream UI commits from the last fetched `origin/main` (`ff12020`, `9d773ba`, `d7e0156`), including its G-cap graphic and staircase illustration, responsive sign-in, timeline preview, and clearer schedule cards. Kept the local palette and inline New schedule action. The image bytes for `assets/brand/graduate-mark.png` match upstream.
-- This is an uncommitted source integration rather than a Git merge; local `main` remains four commits behind last fetched `origin/main` (`763bedc`). A fresh fetch attempt failed because Git could not start its address-resolution thread, so check for newer remote commits when network access works.
+- The last fetched `origin/main` (`763bedc`) was merged into local `main` after manually integrating its UI changes. A fresh fetch attempt failed because Git could not start its address-resolution thread, so check for newer remote commits when network access works.
 - Details and assets: [design system](DESIGN_SYSTEM.md) and [UI redesign report](UI_REDESIGN_REPORT.md).
 
 ## Run, analyze, test, and build
